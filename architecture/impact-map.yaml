@@ -1,0 +1,43 @@
+service: orders-api
+domain: commerce
+
+description: |
+  The Orders API is the source of truth for customer orders.
+  It exposes REST endpoints and publishes events consumed by other services.
+
+downstream_services:
+  - name: inventory-api
+    contract:
+      type: rest
+      endpoint: GET /inventory/{sku}
+    depends_on_fields:
+      - sku
+    impact_of_change: >
+      If `sku` in OrderDto changes name, type, or nullability,
+      review and update inventory-api mappers and stock allocation workflows.
+
+  - name: billing-api
+    contract:
+      type: event
+      topic: commerce.orders.created.v1
+    depends_on_fields:
+      - orderId
+      - totalAmount
+    impact_of_change: >
+      If `totalAmount` type or semantics change (e.g., currency, rounding),
+      update billing calculations and reconciliation.
+
+publishes_events:
+  - topic: commerce.orders.created.v1
+    schema: avro://schemas/orders.created.v1.avsc
+    consumers:
+      - inventory-api
+      - billing-api
+    used_fields:
+      - orderId
+      - totalAmount
+      - sku
+
+non_functional_requirements:
+  - "DTO changes must be backward compatible; new fields must be nullable or have defaults."
+  - "Breaking changes require a version bump and deprecation plan."
