@@ -2,7 +2,7 @@ package com.example.orders;
 
 public record OrderDto(
         String orderId,
-        double totalAmount,
+        int totalAmount,
         String status,
         String sku
 ) { }
