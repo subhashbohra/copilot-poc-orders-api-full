@@ -4,5 +4,5 @@ public record OrderDto(
         String orderId,
         float totalAmount,
         String status,
-        String sku
+        String sku45
 ) { }
